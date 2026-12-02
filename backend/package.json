@@ -1,0 +1,34 @@
+{
+  "name": "ai-home-services-backend",
+  "version": "1.0.0",
+  "description": "Backend API for AI-Based Home Service Provider System",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "security:audit": "npm audit",
+    "test:security": "node tests/security.test.js",
+    "test:service-configuration": "node --test tests/serviceConfiguration.test.js",
+    "test:payments": "node --test tests/jazzCashService.test.js",
+    "test:jazzcash-callback": "node tests/jazzCashCallback.integration.test.js",
+    "test:provider-cash-payment": "node tests/providerCashPayment.integration.test.js",
+    "test:email-verification": "node tests/emailVerification.integration.test.js",
+    "test:google-auth": "node tests/googleAuth.integration.test.js",
+    "mongo:init-replica": "node scripts/initMongoReplicaSet.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^8.7.1",
+    "google-auth-library": "^11.3.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.1",
+    "nodemailer": "^10.2.1",
+    "socket.io": "^4.7.5",
+    "validator": "^13.15.35"
+  }
+}

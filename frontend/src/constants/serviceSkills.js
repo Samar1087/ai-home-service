@@ -1,0 +1,17 @@
+export const SERVICE_SKILLS = [
+  { value: 'electrician', label: 'Electrician' },
+  { value: 'plumber', label: 'Plumber' },
+  { value: 'cleaner', label: 'Cleaner' },
+  { value: 'housekeeper', label: 'Housekeeper / Maid' },
+  { value: 'home_cook', label: 'Home Cook' },
+  { value: 'carpenter', label: 'Carpenter' },
+  { value: 'ac_technician', label: 'AC Technician' },
+  { value: 'painter', label: 'Painter' },
+  { value: 'mechanic', label: 'Mechanic' },
+  { value: 'gardener', label: 'Gardener' },
+  { value: 'appliance_repair', label: 'Appliance Repair' },
+  { value: 'pest_control', label: 'Pest Control' },
+  { value: 'moving', label: 'Moving & Shifting' },
+  { value: 'security', label: 'Home Security' },
+  { value: 'laundry', label: 'Laundry & Dry Cleaning' },
+];

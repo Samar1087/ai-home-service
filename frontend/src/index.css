@@ -1,0 +1,268 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+@config "../tailwind.config.js";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: #0b1014;
+    color: #fff;
+    font-family: Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-image: radial-gradient(ellipse at 50% -25%, rgba(26, 183, 123, 0.12), transparent 55%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  #root {
+    min-height: 100vh;
+    isolation: isolate;
+  }
+
+  main {
+    position: relative;
+  }
+
+  section,
+  article,
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  ::selection {
+    background-color: #f15a24;
+    color: #fff;
+  }
+}
+
+.scroll-reveal {
+  position: relative;
+  top: 22px;
+  opacity: 0;
+  transition: opacity 600ms ease, top 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-reveal {
+    opacity: 1;
+    top: 0;
+    transition: none;
+  }
+
+  .loading-mark__letters,
+  .loading-mark__orbit,
+  .loading-track__fill {
+    animation: none;
+  }
+}
+
+.home-page {
+  background-color: #f5f2ec;
+  background-image:
+    linear-gradient(rgba(27, 25, 22, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 25, 22, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: #171513;
+}
+
+.home-page .service-card {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #e8e1d8;
+  box-shadow: 0 12px 32px rgba(40, 31, 22, 0.045);
+}
+
+.home-page .ai-demo {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #e8e1d8;
+}
+
+.home-page .loading-label {
+  color: #57534e;
+}
+
+#services,
+#how-it-works {
+  scroll-margin-top: 6rem;
+}
+
+@keyframes notification-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.notification-toast {
+  animation: notification-toast-in 180ms ease-out both;
+}
+
+.loading-mark {
+  position: relative;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 1rem;
+  background: rgba(241, 90, 36, 0.12);
+  color: #ff855b;
+}
+
+.loading-mark__letters {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  animation: loading-mark-pulse 1.4s ease-in-out infinite;
+}
+
+.loading-mark__orbit {
+  position: absolute;
+  inset: -0.3rem;
+  border: 2px solid transparent;
+  border-top-color: #f15a24;
+  border-right-color: rgba(241, 90, 36, 0.28);
+  border-radius: 1.25rem;
+  animation: loading-mark-spin 1.1s linear infinite;
+}
+
+.loading-track {
+  width: 6rem;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.loading-track__fill {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: #f15a24;
+  animation: loading-track-move 1.4s ease-in-out infinite;
+}
+
+@keyframes loading-mark-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loading-mark-pulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes loading-track-move {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+/* Premium Glassmorphism styling utilities */
+.glass-panel {
+  background: rgba(20, 29, 31, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card {
+  background: rgba(20, 29, 31, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-input {
+  background: rgba(11, 16, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  transition: all 0.2s ease-in-out;
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: rgba(105, 158, 255, 0.6);
+  box-shadow: 0 0 10px rgba(105, 158, 255, 0.2);
+}
+
+/* Leaflet Map overrides - Custom Dark Theme Map styling */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75rem;
+  background-color: #111b1c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Elegant dark invert filter for standard OpenStreetMap tiles */
+.leaflet-tile {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background-color: #172322 !important;
+}
+
+.leaflet-bar a {
+  background-color: #172322 !important;
+  color: #fff !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #263936 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background-color: #172322 !important;
+  color: white !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.leaflet-popup-tip {
+  background-color: #172322 !important;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #30313c;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #565766;
+}
