@@ -309,10 +309,10 @@ export const updateAdminBooking = async (req, res) => {
     const previousProviderId = booking.providerId;
     if (hasProviderUpdate && providerId !== null) {
       provider = await User.findOne({
-        where: { id: providerId, role: 'provider', status: 'active', isRemoved: false },
-        attributes: ['id', 'name'],
+        where: { id: providerId, role: 'provider', status: 'active' },
+        attributes: ['id', 'name', 'isRemoved'],
       });
-      if (!provider) {
+      if (!provider || provider.isRemoved) {
         return res.status(400).json({ message: 'Choose an active provider account' });
       }
     }

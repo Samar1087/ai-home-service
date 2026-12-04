@@ -1,31 +1,18 @@
 const allowedGatewayHosts = new Set([
-  'sandbox.jazzcash.com.pk',
-  'payments.jazzcash.com.pk',
+  'sandbox.api.getsafepay.com',
+  'api.getsafepay.com',
+  'getsafepay.com',
 ]);
 
-export const submitJazzCashCheckout = ({ postUrl, params }) => {
-  const gatewayUrl = new URL(postUrl);
+export const redirectToSafepayCheckout = ({ checkoutUrl }) => {
+  if (!checkoutUrl || typeof checkoutUrl !== 'string') {
+    throw new Error('Safepay checkout URL is missing.');
+  }
+
+  const gatewayUrl = new URL(checkoutUrl);
   if (gatewayUrl.protocol !== 'https:' || !allowedGatewayHosts.has(gatewayUrl.hostname)) {
-    throw new Error('The JazzCash checkout URL is invalid.');
-  }
-  if (!params || typeof params !== 'object') {
-    throw new Error('JazzCash checkout details are missing.');
+    throw new Error('The Safepay checkout URL is invalid.');
   }
 
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = gatewayUrl.toString();
-  form.style.display = 'none';
-
-  Object.entries(params).forEach(([name, value]) => {
-    if (value === undefined || value === null) return;
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = name;
-    input.value = String(value);
-    form.appendChild(input);
-  });
-
-  document.body.appendChild(form);
-  form.submit();
+  window.location.assign(gatewayUrl.toString());
 };

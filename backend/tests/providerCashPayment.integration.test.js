@@ -146,7 +146,7 @@ try {
   const onlinePayment = await Payment.create({
     bookingId: onlineBooking.id,
     amount: 125,
-    paymentMethod: 'jazzcash',
+    paymentMethod: 'safepay',
     status: 'pending',
   });
   const onlineConfirmation = await requestCashConfirmation(onlineBooking.id, providerToken);

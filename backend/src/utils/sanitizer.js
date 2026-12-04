@@ -71,7 +71,7 @@ export const sanitizeInput = (target) => {
  * Express middleware to automatically sanitize req.body, req.query, and req.params
  */
 export const sanitizeMiddleware = (req, res, next) => {
-  if (req.originalUrl.split('?')[0] === '/api/payments/jazzcash/callback') {
+  if (req.originalUrl.split('?')[0] === '/api/payments/safepay/callback') {
     return next();
   }
 

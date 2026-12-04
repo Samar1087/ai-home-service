@@ -12,19 +12,19 @@ const PaymentMethod = ({ amount, paymentMethod, onChange, disabled = false }) =>
     </div>
     <fieldset className="mt-4 grid gap-3 sm:grid-cols-2" disabled={disabled}>
       <legend className="sr-only">Choose a payment method</legend>
-      <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${paymentMethod === 'jazzcash' ? 'border-primary-400/50 bg-primary-500/10' : 'border-white/10 bg-dark-900/50'}`}>
+      <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${paymentMethod === 'safepay' ? 'border-primary-400/50 bg-primary-500/10' : 'border-white/10 bg-dark-900/50'}`}>
         <input
           type="radio"
           name="paymentMethod"
-          value="jazzcash"
-          checked={paymentMethod === 'jazzcash'}
-          onChange={() => onChange('jazzcash')}
+          value="safepay"
+          checked={paymentMethod === 'safepay'}
+          onChange={() => onChange('safepay')}
           className="mt-1 accent-primary-500"
         />
         <Smartphone className="h-5 w-5 shrink-0 text-primary-300" />
         <span>
-          <span className="block text-sm font-semibold text-white">JazzCash</span>
-          <span className="mt-1 block text-xs text-dark-400">Continue to the secure JazzCash gateway.</span>
+          <span className="block text-sm font-semibold text-white">Safepay</span>
+          <span className="mt-1 block text-xs text-dark-400">Pay securely by card, bank, or mobile wallet via Safepay.</span>
         </span>
       </label>
       <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${paymentMethod === 'cod' ? 'border-primary-400/50 bg-primary-500/10' : 'border-white/10 bg-dark-900/50'}`}>

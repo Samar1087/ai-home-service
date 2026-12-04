@@ -50,14 +50,14 @@ const PaymentResult = () => {
 
   const handleSwitchToCash = async () => {
     if (!payment?.txnRefNo || !window.confirm(
-      'Cancel this pending JazzCash attempt and switch to cash on delivery? If you already approved the payment in JazzCash, its confirmation may still arrive.',
+      'Cancel this pending Safepay attempt and switch to cash on delivery? If you already approved the payment in Safepay, its confirmation may still arrive.',
     )) return;
 
     setSwitchingToCash(true);
     setError('');
     try {
       const response = await api.post(
-        `/payments/jazzcash/${encodeURIComponent(payment.txnRefNo)}/cancel`,
+        `/payments/safepay/${encodeURIComponent(payment.txnRefNo)}/cancel`,
       );
       setPayment((current) => ({
         ...current,
@@ -80,7 +80,7 @@ const PaymentResult = () => {
   const heading = isSuccess
     ? 'Payment confirmed'
     : isCancelled
-      ? 'JazzCash attempt cancelled'
+      ? 'Safepay attempt cancelled'
       : isFailure
         ? 'Payment was not completed'
         : 'Payment status pending';
@@ -92,9 +92,9 @@ const PaymentResult = () => {
         <h1 className="mt-5 font-display text-3xl font-bold text-white">{heading}</h1>
         <p className="mt-3 text-sm leading-relaxed text-dark-300">
           {isSuccess
-            ? 'JazzCash verified this payment and your booking has been updated.'
+            ? 'Safepay verified this payment and your booking has been updated.'
             : isCancelled && cashBookingId
-              ? 'JazzCash was cancelled and cash on delivery is now selected for this booking.'
+              ? 'Safepay was cancelled and cash on delivery is now selected for this booking.'
               : isCancelled || isFailure
               ? payment?.responseMessage || 'No payment was recorded for this attempt. You can try again from your booking history.'
               : 'We are checking the verified gateway response. This page reads the status from your account and will not assume a redirect means payment succeeded.'}
@@ -118,7 +118,7 @@ const PaymentResult = () => {
               disabled={switchingToCash}
               className="inline-flex items-center gap-2 rounded-xl border border-amber-400/20 px-5 py-3 text-sm font-semibold text-amber-100 hover:bg-amber-400/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {switchingToCash ? 'Switching to cash...' : 'Cancel JazzCash & choose COD'}
+              {switchingToCash ? 'Switching to cash...' : 'Cancel Safepay & choose COD'}
             </button>
           )}
           {cashBookingId && (

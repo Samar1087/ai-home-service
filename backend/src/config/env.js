@@ -29,12 +29,12 @@ export const env = {
   // Database
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/ai_home_services?replicaSet=rs0',
 
-  // JazzCash
-  JAZZCASH_MERCHANT_ID: process.env.JAZZCASH_MERCHANT_ID || '',
-  JAZZCASH_PASSWORD: process.env.JAZZCASH_PASSWORD || '',
-  JAZZCASH_INTEGRITY_SALT: process.env.JAZZCASH_INTEGRITY_SALT || process.env.JAZZCASH_INTEGERITY_SALT || '',
-  JAZZCASH_RETURN_URL: process.env.JAZZCASH_RETURN_URL || 'http://localhost:5000/api/payments/jazzcash/callback',
-  JAZZCASH_SANDBOX: process.env.JAZZCASH_SANDBOX !== 'false',
+  // Safepay
+  SAFEPAY_API_KEY: process.env.SAFEPAY_API_KEY || '',
+  SAFEPAY_SECRET_KEY: process.env.SAFEPAY_SECRET_KEY || '',
+  SAFEPAY_WEBHOOK_SECRET: process.env.SAFEPAY_WEBHOOK_SECRET || '',
+  SAFEPAY_RETURN_URL: process.env.SAFEPAY_RETURN_URL || 'http://localhost:5000/api/payments/safepay/callback',
+  SAFEPAY_SANDBOX: process.env.SAFEPAY_SANDBOX !== 'false',
 
   // Email
   SMTP_HOST: process.env.SMTP_HOST || '',

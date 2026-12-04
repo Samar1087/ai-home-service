@@ -13,10 +13,10 @@ import {
 } from '../src/utils/cryptoUtils.js';
 import { maskEmail, maskPhone } from '../src/utils/piiSanitizer.js';
 import {
-  calculateJazzCashHash,
-  createJazzCashPaymentPayload,
-  verifyJazzCashCallback,
-} from '../src/services/jazzCashService.js';
+  calculateSafepaySignature,
+  verifySafepayRedirect,
+  verifySafepayWebhook,
+} from '../src/services/safepayService.js';
 import {
   isStrongPassword,
   validateRegister,
@@ -184,36 +184,33 @@ console.log('======================================================\n');
     assert.match(backupCodes[0], /^[0-9A-F]{4}-[0-9A-F]{4}$/, 'Backup code format must be XXXX-XXXX');
   });
 
-  // Test 9: JazzCash HMAC-SHA256 Signature Calculation and Verification
-  await runTest('9. JazzCash Secure Hash Calculation & Callback Verification', () => {
-    const testSalt = 'jazzcash_test_integrity_salt_123';
-    const testPayload = {
-      pp_MerchantID: 'MC12345',
-      pp_Password: 'password123',
-      pp_TxnRefNo: 'T20261028120000',
-      pp_Amount: '50000',
-      pp_TxnCurrency: 'PKR',
-      pp_TxnDateTime: '20261028120000',
-      pp_BillReference: 'BK-001',
-      pp_Description: 'Test Service',
-      pp_ResponseCode: '000',
-      pp_ResponseMessage: 'Success',
-    };
+  // Test 9: Safepay HMAC-SHA256 Signature Calculation and Verification
+  await runTest('9. Safepay Signature Calculation & Callback Verification', () => {
+    const testSecret = 'safepay_test_webhook_secret_123';
+    const tracker = 'track_0192837465abcdef';
+    const sig = calculateSafepaySignature(tracker, testSecret);
+    assert.strictEqual(typeof sig, 'string');
+    assert.strictEqual(sig.length, 64, 'HMAC-SHA256 signature must be 64 hex characters');
 
-    const hash = calculateJazzCashHash(testPayload, testSalt);
-    assert.strictEqual(typeof hash, 'string');
-    assert.strictEqual(hash.length, 64, 'HMAC-SHA256 hash must be 64 hex characters');
+    // Valid redirect verification
+    const redirectVerification = verifySafepayRedirect({ tracker, sig, reference: 'SP-123' }, testSecret);
+    assert.strictEqual(redirectVerification.isValid, true, 'Valid Safepay redirect signature must pass');
+    assert.strictEqual(redirectVerification.isSuccess, true, 'Verified Safepay redirect must indicate success');
 
-    // Valid callback verification
-    const callbackData = { ...testPayload, pp_SecureHash: hash };
-    const verification = verifyJazzCashCallback(callbackData, testSalt);
-    assert.strictEqual(verification.isValid, true, 'Valid JazzCash callback signature must pass');
-    assert.strictEqual(verification.isSuccess, true, 'Response code 000 must indicate success');
+    // Tampered tracker attack simulation
+    const tamperedRedirect = verifySafepayRedirect({ tracker: 'track_tampered', sig }, testSecret);
+    assert.strictEqual(tamperedRedirect.isValid, false, 'Tampered tracker redirect must be rejected');
 
-    // Tampered amount callback attack simulation
-    const tamperedCallback = { ...testPayload, pp_Amount: '100', pp_SecureHash: hash };
-    const tamperedVerification = verifyJazzCashCallback(tamperedCallback, testSalt);
-    assert.strictEqual(tamperedVerification.isValid, false, 'Tampered amount callback must be rejected');
+    // Valid webhook verification
+    const webhookData = { tracker, state: 'TRACKER_ENDED', amount: 500, currency: 'PKR' };
+    const webhookSig = calculateSafepaySignature(webhookData, testSecret);
+    const webhookVerification = verifySafepayWebhook(webhookData, webhookSig, testSecret);
+    assert.strictEqual(webhookVerification.isValid, true, 'Valid Safepay webhook signature must pass');
+    assert.strictEqual(webhookVerification.isSuccess, true, 'TRACKER_ENDED state must indicate success');
+
+    // Tampered webhook amount attack simulation
+    const tamperedWebhook = verifySafepayWebhook({ ...webhookData, amount: 1 }, webhookSig, testSecret);
+    assert.strictEqual(tamperedWebhook.isValid, false, 'Tampered webhook amount must be rejected');
   });
 
   // Test 10: PII Masking & Data Privacy Protection

@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications } from '../../context/useNotifications.js';
 import { serviceImages } from '../../constants/serviceImages.js';
 import PaymentMethod from '../../components/PaymentMethod.jsx';
-import { submitJazzCashCheckout } from '../../services/payment.js';
+import { redirectToSafepayCheckout } from '../../services/payment.js';
 
 const getPrice = (price) => Number.parseFloat(price || 0).toLocaleString();
 const isOptionVisible = (option, values) => !option.visibleWhen?.optionKey
@@ -52,7 +52,7 @@ const BookService = () => {
   const [selectedProviderId, setSelectedProviderId] = useState(pendingBooking?.providerId || '');
   const [bookingResult, setBookingResult] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('jazzcash');
+  const [paymentMethod, setPaymentMethod] = useState('safepay');
   const [paymentSubmitting, setPaymentSubmitting] = useState(false);
   const [paymentError, setPaymentError] = useState('');
   const [cashOnDeliverySelected, setCashOnDeliverySelected] = useState(false);
@@ -305,8 +305,8 @@ const BookService = () => {
     setPaymentError('');
     try {
       const response = await api.post('/payments', { bookingId, paymentMethod });
-      if (paymentMethod === 'jazzcash') {
-        submitJazzCashCheckout(response.data.checkout);
+      if (paymentMethod === 'safepay') {
+        redirectToSafepayCheckout(response.data.checkout);
       } else {
         setCashOnDeliverySelected(true);
         notify({
@@ -572,7 +572,7 @@ const BookService = () => {
                 disabled={paymentSubmitting}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-primary-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {paymentSubmitting ? 'Preparing checkout...' : paymentMethod === 'jazzcash' ? 'Continue to JazzCash' : 'Confirm cash on delivery'}
+                {paymentSubmitting ? 'Preparing checkout...' : paymentMethod === 'safepay' ? 'Continue to Safepay' : 'Confirm cash on delivery'}
                 {!paymentSubmitting && <ArrowRight className="h-4 w-4" />}
               </button>
             )}

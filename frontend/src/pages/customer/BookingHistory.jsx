@@ -7,7 +7,7 @@ import LiveTracker from '../../components/LiveTracker.jsx';
 import ReviewsDialog from '../../components/ReviewsDialog.jsx';
 import BookingCommunication from '../../components/BookingCommunication.jsx';
 import PaymentMethod from '../../components/PaymentMethod.jsx';
-import { submitJazzCashCheckout } from '../../services/payment.js';
+import { redirectToSafepayCheckout } from '../../services/payment.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications } from '../../context/useNotifications.js';
 
@@ -21,9 +21,9 @@ const getPendingCashPayment = (booking) => {
   return payments.find((payment) => payment.paymentMethod === 'cod' && payment.status === 'pending');
 };
 
-const getPendingJazzCashPayment = (booking) => {
+const getPendingSafepayPayment = (booking) => {
   const payments = Array.isArray(booking.Payment) ? booking.Payment : booking.Payment ? [booking.Payment] : [];
-  return payments.find((payment) => payment.paymentMethod === 'jazzcash' && payment.status === 'pending');
+  return payments.find((payment) => payment.paymentMethod === 'safepay' && payment.status === 'pending');
 };
 
 const BookingHistory = () => {
@@ -37,7 +37,7 @@ const BookingHistory = () => {
   
   // Payment Modal/State
   const [payingBooking, setPayingBooking] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState('jazzcash');
+  const [paymentMethod, setPaymentMethod] = useState('safepay');
   const [paymentError, setPaymentError] = useState('');
   const [paymentSubmitting, setPaymentSubmitting] = useState(false);
   const [cancelingPaymentId, setCancelingPaymentId] = useState(null);
@@ -218,8 +218,8 @@ const BookingHistory = () => {
         bookingId: payingBooking.id,
         paymentMethod,
       });
-      if (paymentMethod === 'jazzcash') {
-        submitJazzCashCheckout(response.data.checkout);
+      if (paymentMethod === 'safepay') {
+        redirectToSafepayCheckout(response.data.checkout);
         return;
       }
 
@@ -239,16 +239,16 @@ const BookingHistory = () => {
     }
   };
 
-  const handleSwitchToCash = async (booking, jazzCashPayment) => {
+  const handleSwitchToCash = async (booking, safepayPayment) => {
     if (!window.confirm(
-      'Cancel this pending JazzCash attempt and switch to cash on delivery? If you already approved the payment in JazzCash, its confirmation may still arrive.',
+      'Cancel this pending Safepay attempt and switch to cash on delivery? If you already approved the payment in Safepay, its confirmation may still arrive.',
     )) return;
 
-    setCancelingPaymentId(jazzCashPayment.id);
+    setCancelingPaymentId(safepayPayment.id);
     setPaymentError('');
     try {
       const response = await api.post(
-        `/payments/jazzcash/${encodeURIComponent(jazzCashPayment.pp_TxnRefNo)}/cancel`,
+        `/payments/safepay/${encodeURIComponent(safepayPayment.pp_TxnRefNo)}/cancel`,
       );
       setPaymentReceipt(response.data);
       setPayingBooking(null);
@@ -504,7 +504,7 @@ const BookingHistory = () => {
             );
             if (payableBooking) {
               setPayingBooking(payableBooking);
-              setPaymentMethod('jazzcash');
+              setPaymentMethod('safepay');
               setPaymentError('');
             }
           }}
@@ -671,16 +671,16 @@ const BookingHistory = () => {
                     {b.status !== 'cancelled'
                       && b.paymentStatus === 'pending'
                       && !getPendingCashPayment(b)
-                      && getPendingJazzCashPayment(b) && (
+                      && getPendingSafepayPayment(b) && (
                       <button
                         type="button"
-                        onClick={() => handleSwitchToCash(b, getPendingJazzCashPayment(b))}
-                        disabled={cancelingPaymentId === getPendingJazzCashPayment(b).id}
+                        onClick={() => handleSwitchToCash(b, getPendingSafepayPayment(b))}
+                        disabled={cancelingPaymentId === getPendingSafepayPayment(b).id}
                         className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-500/10 border border-amber-400/20 text-amber-200 hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {cancelingPaymentId === getPendingJazzCashPayment(b).id
+                        {cancelingPaymentId === getPendingSafepayPayment(b).id
                           ? 'Switching to cash...'
-                          : 'Cancel JazzCash & choose COD'}
+                          : 'Cancel Safepay & choose COD'}
                       </button>
                     )}
 
@@ -688,13 +688,13 @@ const BookingHistory = () => {
                     {b.status !== 'cancelled'
                       && b.paymentStatus === 'pending'
                       && !getPendingCashPayment(b)
-                      && !getPendingJazzCashPayment(b)
+                      && !getPendingSafepayPayment(b)
                       && ((b.status === 'completed' && !b.quoteRequired)
                         || (b.quoteRequired && b.quoteStatus === 'approved')) && (
                       <button
                         onClick={() => {
                           setPayingBooking(b);
-                          setPaymentMethod('jazzcash');
+                          setPaymentMethod('safepay');
                           setPaymentError('');
                         }}
                         className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shadow-lg shadow-emerald-950/20 transition-all border border-emerald-500/20"
@@ -879,20 +879,20 @@ const BookingHistory = () => {
               </div>
             )}
 
-            {getPendingJazzCashPayment(payingBooking) ? (
+            {getPendingSafepayPayment(payingBooking) ? (
               <div className="space-y-4">
                 <p className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs leading-relaxed text-amber-100">
-                  A JazzCash attempt is still pending. Cancel it to switch this booking to cash on delivery.
+                  A Safepay attempt is still pending. Cancel it to switch this booking to cash on delivery.
                 </p>
                 <button
                   type="button"
-                  onClick={() => handleSwitchToCash(payingBooking, getPendingJazzCashPayment(payingBooking))}
-                  disabled={cancelingPaymentId === getPendingJazzCashPayment(payingBooking).id}
+                  onClick={() => handleSwitchToCash(payingBooking, getPendingSafepayPayment(payingBooking))}
+                  disabled={cancelingPaymentId === getPendingSafepayPayment(payingBooking).id}
                   className="w-full rounded-xl bg-amber-500 px-5 py-3.5 text-xs font-bold text-dark-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {cancelingPaymentId === getPendingJazzCashPayment(payingBooking).id
+                  {cancelingPaymentId === getPendingSafepayPayment(payingBooking).id
                     ? 'Switching to cash...'
-                    : 'Cancel JazzCash & choose COD'}
+                    : 'Cancel Safepay & choose COD'}
                 </button>
               </div>
             ) : (
@@ -909,7 +909,7 @@ const BookingHistory = () => {
                   disabled={paymentSubmitting}
                   className="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-500 hover:to-primary-600 text-white font-bold text-xs cursor-pointer shadow-lg transition-all"
                 >
-                  {paymentSubmitting ? 'Preparing checkout...' : paymentMethod === 'jazzcash' ? 'Continue to JazzCash' : 'Confirm cash on delivery'}
+                  {paymentSubmitting ? 'Preparing checkout...' : paymentMethod === 'safepay' ? 'Continue to Safepay' : 'Confirm cash on delivery'}
                 </button>
               </form>
             )}

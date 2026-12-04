@@ -207,8 +207,8 @@ export const validatePayment = (req, res, next) => {
     return res.status(400).json({ success: false, message: 'Valid booking ID is required.' });
   }
 
-  if (!paymentMethod || !['jazzcash', 'cod'].includes(paymentMethod)) {
-    return res.status(400).json({ success: false, message: 'Payment method must be jazzcash or cod.' });
+  if (!paymentMethod || !['safepay', 'cod'].includes(paymentMethod)) {
+    return res.status(400).json({ success: false, message: 'Payment method must be safepay or cod.' });
   }
 
   next();

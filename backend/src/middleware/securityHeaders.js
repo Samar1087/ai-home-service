@@ -25,7 +25,7 @@ export const helmetMiddleware = helmet({
       frameAncestors: ["'self'"], // Clickjacking defense
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
-      formAction: ["'self'", 'https://sandbox.jazzcash.com.pk', 'https://payments.jazzcash.com.pk'],
+      formAction: ["'self'", 'https://sandbox.api.getsafepay.com', 'https://getsafepay.com'],
     },
   },
   crossOriginEmbedderPolicy: false, // Allows cross-origin asset loading where necessary
@@ -83,7 +83,7 @@ const corsHandler = cors({
 });
 
 export const corsMiddleware = (req, res, next) => {
-  if (req.originalUrl.split('?')[0] === '/api/payments/jazzcash/callback') {
+  if (req.originalUrl.split('?')[0] === '/api/payments/safepay/callback') {
     return next();
   }
   return corsHandler(req, res, next);
@@ -133,8 +133,8 @@ export const csrfProtection = (req, res, next) => {
     }
   }
 
-  // 3. For public webhook callbacks (e.g. JazzCash IPN)
-  if (req.originalUrl.includes('/payments/jazzcash/callback')) {
+  // 3. For public webhook callbacks (e.g. Safepay webhook / return URL)
+  if (req.originalUrl.includes('/payments/safepay/callback')) {
     return next();
   }
 

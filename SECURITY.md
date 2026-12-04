@@ -25,7 +25,7 @@
 | **15** | **MongoDB Database Security** | Hardened `src/config/db.js` with replica-set transactions, schema bounds | Verified |
 | **16** | **Password Reset & Email Verification** | SHA-256 hashed one-time tokens, `mailerService.js`, 1-hour expiry | Verified |
 | **17** | **Multi-Factor Authentication (MFA/2FA)** | RFC 6238 TOTP engine in `cryptoUtils.js`, backup recovery codes | Verified |
-| **18** | **Secure Payment Integration (JazzCash)** | `jazzCashService.js`, backend-generated sorted parameter HMAC-SHA256 hash | Verified |
+| **18** | **Secure Payment Integration (Safepay)** | `safepayService.js`, server-initialized checkout session + HMAC-SHA256 verification | Verified |
 | **19** | **Payment Callback & Transaction Verification** | Signed callback, merchant/reference/amount checks, transactional idempotent updates | Verified |
 | **20** | **Protection Against Brute-Force Attacks** | IP-level throttling + account lockout after 5 consecutive failures | Verified |
 | **21** | **File Upload Security** | Magic byte validation (`FF D8 FF`, `89 50 4E 47`), 2MB limit, UUID names | Verified |
@@ -100,15 +100,15 @@
 - Single-use 8-character backup recovery codes generated on activation.
 - Admin login requires 2FA code before issuing the full authorization token.
 
-### 18 & 19. JazzCash Secure Payment Integration & Webhook Verification
-- HMAC-SHA256 signatures use alphabetically sorted non-empty parameter values and the backend `JAZZCASH_INTEGRITY_SALT` (the legacy misspelled environment key remains supported).
-- Credentials are read from `backend/.env`; `JAZZCASH_SANDBOX` selects the sandbox or live merchant form endpoint.
-- Callback signatures are checked with constant-time comparison. The transaction reference, merchant ID, PKR currency, and paisa amount must match the pending database record; if the gateway returns the optional booking metadata, it must match the booking stored with that transaction.
-- A booking is marked paid only for a valid signed success response (`pp_ResponseCode=000`); payment and booking updates run transactionally, and repeated callbacks are idempotent.
+### 18 & 19. Safepay Secure Payment Integration & Webhook Verification
+- HMAC-SHA256 signatures verify both redirect callbacks (`tracker` signed with `SAFEPAY_WEBHOOK_SECRET`) and webhooks (`X-SFPY-SIGNATURE` header).
+- Credentials are read from `backend/.env`; `SAFEPAY_SANDBOX` selects the sandbox or live Safepay API and checkout endpoint.
+- Callback signatures are checked with constant-time comparison. The tracker, order reference, PKR currency, and amount must match the pending database record.
+- A booking is marked paid only for a valid signed success response (verified redirect or `TRACKER_ENDED` / `PAID` webhook); payment and booking updates run transactionally, and repeated callbacks are idempotent.
 - Pending attempts remain unpaid until a verified callback arrives. Failed attempts can be retried with a new unique transaction reference; timeouts are not treated as successful payments.
-- Customers can cancel a pending JazzCash attempt and atomically switch to cash on delivery. A later signed JazzCash success cancels any uncollected COD payment and updates the booking; if COD was already recorded, the customer, provider, and admins are notified for reconciliation.
+- Customers can cancel a pending Safepay attempt and atomically switch to cash on delivery. A later signed Safepay success cancels any uncollected COD payment and updates the booking; if COD was already recorded, the customer, provider, and admins are notified for reconciliation.
 - The frontend result page obtains status from the authenticated payment-status API rather than trusting gateway redirects.
-- Run `npm run test:payments` for JazzCash signature tests and `npm run test:jazzcash-callback` for the callback-to-booking integration test.
+- Run `npm run test:payments` for Safepay signature tests and `npm run test:safepay-callback` for the callback-to-booking integration test.
 
 ### 21. File Upload Security
 - Magic byte header inspection validates genuine JPEG (`FF D8 FF`), PNG (`89 50 4E 47`), and WebP (`RIFF...WEBP`) buffers.
@@ -127,7 +127,7 @@
 
 ### 30. Pre-Deployment Security Test Suite
 - Automated test script: `npm run test:security`
-- Validates password hashing, password strength rules, SQL injection immunity, XSS sanitization, timing-safe equality, RBAC enforcement, JWT tamper detection, 2FA code verification, JazzCash HMAC verification, and PII masking.
+- Validates password hashing, password strength rules, SQL injection immunity, XSS sanitization, timing-safe equality, RBAC enforcement, JWT tamper detection, 2FA code verification, Safepay HMAC verification, and PII masking.
 
 ---
 

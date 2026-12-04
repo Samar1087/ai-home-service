@@ -685,7 +685,7 @@ const ProviderDashboard = () => {
                         </div>
                         {recordedPayment && (
                           <p className="text-[10px] text-dark-400">
-                            Payment: {recordedPayment.paymentMethod === 'cod' ? 'Cash' : 'JazzCash'}
+                            Payment: {recordedPayment.paymentMethod === 'cod' ? 'Cash' : 'Safepay'}
                           </p>
                         )}
                         {cashPaymentPending && job.paymentStatus !== 'paid' && (
