@@ -37,6 +37,10 @@ app.get('/', (req, res) => {
   });
 });
 
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'active', service: 'AI Home Services API' });
+});
+
 app.get('/api/cron/rematch', async (req, res, next) => {
   if (!env.CRON_SECRET) {
     return res.status(503).json({ success: false, message: 'CRON_SECRET is not configured.' });

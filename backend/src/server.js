@@ -62,6 +62,6 @@ await initSocket(server);
 
 export default server;
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL || process.env.VERCEL_ENV === 'development') {
   startServer();
 }

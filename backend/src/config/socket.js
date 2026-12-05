@@ -22,11 +22,12 @@ export const initSocket = (server) => {
 };
 
 const initializeSocket = async (server) => {
-  if (process.env.VERCEL && !env.REDIS_URL) {
+  if (process.env.VERCEL && process.env.VERCEL_ENV !== 'development' && !env.REDIS_URL) {
     throw new Error('REDIS_URL must be configured on Vercel for realtime events.');
   }
 
   const socketServer = new Server(server, {
+    path: '/api/socket.io',
     cors: {
       origin: env.CORS_ORIGIN,
       methods: ['GET', 'POST'],

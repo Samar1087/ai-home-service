@@ -2,7 +2,7 @@
 
 ## Backend connection
 
-The frontend uses `http://localhost:5000/api` by default for local development. To connect to a deployed backend, set `VITE_API_URL` to its API base URL (including `/api`), for example `https://api.example.com/api`. The realtime chat socket uses the same backend host automatically.
+The frontend uses the same-origin `/api` path by default, which Vercel routes to the backend service. For local Vite development, `vite.config.js` proxies `/api` and `/api/socket.io` to `http://localhost:5000`. Set `VITE_API_URL` only when intentionally using a separate API origin.
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 

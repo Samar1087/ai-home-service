@@ -15,6 +15,7 @@ export const initiateSocketConnection = (token) => {
 
   socket = io(SOCKET_URL, {
     auth: { token },
+    path: '/api/socket.io',
     transports: ['websocket'],
   });
 
