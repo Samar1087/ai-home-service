@@ -1,0 +1,12 @@
+.git
+.vercel
+**/node_modules
+**/.env
+**/.env.*
+**/logs
+**/*.log
+**/uploads
+**/backups
+**/*.db
+**/dist
+**/build
