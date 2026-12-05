@@ -1,6 +1,6 @@
 import http from 'http';
 import app, { initializeDatabase } from './app.js';
-import { initSocket } from './config/socket.js';
+import { closeSocketResources, initSocket } from './config/socket.js';
 import mongoDb from './config/db.js';
 import env from './config/env.js';
 import { logSecurityEvent } from './utils/securityLogger.js';
@@ -25,17 +25,9 @@ process.on('unhandledRejection', (reason, promise) => {
   });
 });
 
-const startServer = async () => {
-  // Connect to MongoDB and seed required data
-  await initializeDatabase();
+const server = http.createServer(app);
 
-  // Create Node HTTP Server
-  const server = http.createServer(app);
-
-  // Initialize Socket.io listener
-  initSocket(server);
-
-  // Bind listener to port
+const startServer = () => {
   server.listen(env.PORT, () => {
     console.log(`\n======================================================`);
     console.log(`🛡️  AI Home Services Backend (Hardened Production Suite)`);
@@ -45,7 +37,6 @@ const startServer = async () => {
     console.log(`======================================================\n`);
   });
 
-  // Periodically re-match unassigned pending bookings every 60 seconds
   const rematchInterval = setInterval(() => {
     rematchPendingBookings().catch((err) => console.error('Background rematch error:', err));
   }, 60 * 1000);
@@ -56,6 +47,7 @@ const startServer = async () => {
     clearInterval(rematchInterval);
     server.close(async () => {
       console.log('HTTP server terminated cleanly.');
+      await closeSocketResources();
       await mongoDb.close();
       process.exit(0);
     });
@@ -65,7 +57,11 @@ const startServer = async () => {
   process.on('SIGINT', () => handleShutdown('SIGINT'));
 };
 
-startServer().catch((error) => {
-  console.error('Fatal crash on server start:', error);
-  process.exit(1);
-});
+await initializeDatabase();
+await initSocket(server);
+
+export default server;
+
+if (!process.env.VERCEL) {
+  startServer();
+}

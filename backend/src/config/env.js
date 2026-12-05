@@ -28,6 +28,8 @@ export const env = {
   
   // Database
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/ai_home_services?replicaSet=rs0',
+  REDIS_URL: process.env.REDIS_URL || '',
+  CRON_SECRET: process.env.CRON_SECRET || '',
 
   // Safepay
   SAFEPAY_API_KEY: process.env.SAFEPAY_API_KEY || '',

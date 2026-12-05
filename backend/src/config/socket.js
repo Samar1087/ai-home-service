@@ -1,26 +1,56 @@
 import { Server } from 'socket.io';
+import { createAdapter } from '@socket.io/redis-adapter';
+import { Emitter } from '@socket.io/redis-emitter';
+import { createClient } from 'redis';
 import jwt from 'jsonwebtoken';
-import dotenv from 'dotenv';
 import { Booking, User } from '../models/index.js';
+import env from './env.js';
 
-dotenv.config();
-
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkeyforaihomeservicessystem';
 let io = null;
+let emitter = null;
+let socketInitialization = null;
+let redisClients = [];
 
 export const initSocket = (server) => {
-  io = new Server(server, {
+  if (!socketInitialization) {
+    socketInitialization = initializeSocket(server).catch((error) => {
+      socketInitialization = null;
+      throw error;
+    });
+  }
+  return socketInitialization;
+};
+
+const initializeSocket = async (server) => {
+  if (process.env.VERCEL && !env.REDIS_URL) {
+    throw new Error('REDIS_URL must be configured on Vercel for realtime events.');
+  }
+
+  const socketServer = new Server(server, {
     cors: {
-      origin: '*',
+      origin: env.CORS_ORIGIN,
       methods: ['GET', 'POST'],
     },
   });
 
-  io.use((socket, next) => {
+  if (env.REDIS_URL) {
+    const publisher = createClient({ url: env.REDIS_URL });
+    const subscriber = publisher.duplicate();
+    publisher.on('error', (error) => console.error('Socket.IO Redis publisher error:', error));
+    subscriber.on('error', (error) => console.error('Socket.IO Redis subscriber error:', error));
+    await Promise.all([publisher.connect(), subscriber.connect()]);
+    socketServer.adapter(createAdapter(publisher, subscriber));
+    emitter = new Emitter(publisher);
+    redisClients = [publisher, subscriber];
+  }
+
+  io = socketServer;
+
+  socketServer.use((socket, next) => {
     const token = socket.handshake.auth?.token;
     if (!token) return next(new Error('Authentication required'));
 
-    jwt.verify(token, JWT_SECRET, async (error, decoded) => {
+    jwt.verify(token, env.JWT_SECRET, async (error, decoded) => {
       if (error) return next(new Error('Invalid or expired token'));
       try {
         const account = await User.findByPk(decoded.id, {
@@ -41,7 +71,7 @@ export const initSocket = (server) => {
     });
   });
 
-  io.on('connection', (socket) => {
+  socketServer.on('connection', (socket) => {
     const user = socket.data.user;
     socket.join(`user_${user.id}`);
     if (user.role === 'admin') {
@@ -53,7 +83,7 @@ export const initSocket = (server) => {
       try {
         const booking = await Booking.findByPk(bookingId, { attributes: ['id', 'providerId'] });
         if (!booking || booking.providerId !== user.id) return;
-        io.to(`booking_${bookingId}`).emit('locationUpdated', { lat, lng, eta });
+        socketServer.to(`booking_${bookingId}`).emit('locationUpdated', { lat, lng, eta });
       } catch (error) {
         console.error('Socket location update error:', error);
       }
@@ -77,19 +107,24 @@ export const initSocket = (server) => {
     });
   });
 
-  return io;
+  return socketServer;
 };
 
 export const getIO = () => io;
 
 export const sendRealTimeUpdate = (userId, event, data) => {
-  if (io) {
-    io.to(`user_${userId}`).emit(event, data);
-  }
+  if (emitter) return emitter.to(`user_${userId}`).emit(event, data);
+  if (io) io.to(`user_${userId}`).emit(event, data);
 };
 
 export const sendAdminRealTimeUpdate = (event, data) => {
-  if (io) {
-    io.to('admins').emit(event, data);
-  }
+  if (emitter) return emitter.to('admins').emit(event, data);
+  if (io) io.to('admins').emit(event, data);
+};
+
+export const closeSocketResources = async () => {
+  await Promise.all(redisClients.map((client) => (client.isOpen ? client.quit() : Promise.resolve())));
+  redisClients = [];
+  emitter = null;
+  io = null;
 };

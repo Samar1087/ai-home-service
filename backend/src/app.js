@@ -1,4 +1,5 @@
 import express from 'express';
+import { timingSafeEqual } from 'crypto';
 import routes from './routes/index.js';
 import mongoDb from './config/db.js';
 import env from './config/env.js';
@@ -14,6 +15,7 @@ import { globalLimiter } from './middleware/rateLimiter.js';
 import { sanitizeMiddleware } from './utils/sanitizer.js';
 import { notFoundHandler, globalErrorHandler } from './middleware/errorHandler.js';
 import * as models from './models/index.js';
+import { rematchPendingBookings } from './controllers/bookingController.js';
 
 const app = express();
 
@@ -35,11 +37,32 @@ app.get('/', (req, res) => {
   });
 });
 
+app.get('/api/cron/rematch', async (req, res, next) => {
+  if (!env.CRON_SECRET) {
+    return res.status(503).json({ success: false, message: 'CRON_SECRET is not configured.' });
+  }
+
+  const expected = Buffer.from(`Bearer ${env.CRON_SECRET}`);
+  const supplied = Buffer.from(req.get('authorization') || '');
+  if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
+    return res.status(401).json({ success: false, message: 'Unauthorized.' });
+  }
+
+  try {
+    const matchedCount = await rematchPendingBookings();
+    return res.json({ success: true, matchedCount });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 app.use('/api', globalLimiter, routes);
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
 
-export const initializeDatabase = async () => {
+let databaseInitialization;
+
+const initializeDatabaseOnce = async () => {
   await mongoDb.connect();
   console.log('Connection to MongoDB successful.');
 
@@ -65,6 +88,16 @@ export const initializeDatabase = async () => {
     seedDefaultServices(),
     seedDefaultUsers(),
   ]);
+};
+
+export const initializeDatabase = () => {
+  if (!databaseInitialization) {
+    databaseInitialization = initializeDatabaseOnce().catch((error) => {
+      databaseInitialization = null;
+      throw error;
+    });
+  }
+  return databaseInitialization;
 };
 
 export default app;

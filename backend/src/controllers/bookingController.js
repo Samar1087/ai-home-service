@@ -961,6 +961,6 @@ export const rematchPendingBookings = async () => {
     return matchedCount;
   } catch (error) {
     console.error('Rematch pending bookings error:', error);
-    return 0;
+    throw error;
   }
 };

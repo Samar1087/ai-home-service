@@ -13,7 +13,10 @@ export const initiateSocketConnection = (token) => {
     return socket;
   }
 
-  socket = io(SOCKET_URL, { auth: { token } });
+  socket = io(SOCKET_URL, {
+    auth: { token },
+    transports: ['websocket'],
+  });
 
   console.log(`Authenticated socket connection initialized at ${SOCKET_URL}`);
   return socket;
